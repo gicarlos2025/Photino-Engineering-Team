@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "task_id",
+    "agent",
+    "status",
+    "artifacts",
+    "contracts",
+    "evidence",
+    "risks",
+    "requests",
+    "recipients"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "agent": {
+      "enum": [
+        "tech-lead",
+        "product-analyst",
+        "host-engineer",
+        "backend-engineer",
+        "frontend-engineer",
+        "ux-engineer",
+        "spreadsheet-ui-engineer",
+        "data-engineer",
+        "sync-engineer",
+        "office-engineer",
+        "reliability-engineer",
+        "security-engineer",
+        "migration-engineer",
+        "qa-engineer",
+        "release-engineer",
+        "docs-engineer"
+      ]
+    },
+    "status": {
+      "enum": [
+        "done",
+        "blocked",
+        "needs_review"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

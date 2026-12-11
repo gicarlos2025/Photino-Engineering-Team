@@ -1,0 +1,12 @@
+# Coordenação e comunicação
+Modelo hub-and-spoke: agentes comunicam resultados ao coordenador por mensagens de subagente e handoffs persistidos pelo coordenador em .team/runs/<run-id>/; não pressupõe canal direto agente-agente nem daemon permanente.
+1. Intake: analista identifica requisitos; coordenador cria IDs, dependências, escopos exclusivos e critérios.
+2. Design: host, backend, dados, frontend e segurança acordam contrato IPC e schema; ADR para divergências. UX define tokens e fluxos com frontend.
+3. Implementação: paralelize somente tarefas independentes. Use worktrees separados ou escrita sequencial; QA e segurança podem revisar em paralelo em modo leitura. Não compartilhe edição de arquivos.
+4. Handoff: cada agente envia JSON com ID, status, artefatos, contratos, evidências, riscos, pedidos e destinatários. Coordenador encaminha pedidos aos responsáveis e aguarda respostas. Contratos alterados invalidam aprovações dependentes.
+5. Integração: coordenador verifica diffs e conflitos, integra na ordem domínio -> infraestrutura -> host -> frontend; executa testes integrados.
+6. Gates: QA e segurança independentes; release verifica pacotes e dependências; docs registra evidências. Humano aprova mudanças materiais e publicação.
+## IPC
+Envelope versionado: request {version:1,id:UUID,command:string,payload:object}; response {version:1,id:UUID,ok:boolean,result:object|null,error:object|null}. Erros públicos sem stack trace/segredos; códigos estáveis, timeout e correlação. Allowlist por comando e validação de tamanho/tipo; navegação local confiável, CSP, sem eval ou SQL arbitrário. Operações lentas em worker, retorno por mecanismo de dispatch exigido pelo host. Eventos de progresso separados e correlacionados; cancelamento explícito. Alteração incompatível exige nova versão e testes de contrato.
+## Sincronização
+Outbox na mesma transação da alteração local; evento UUID, entidade, versão base, operação, origem, schema e hash. Publicar arquivo temporário e renomear localmente; consumidor valida integridade, tamanho e schema e tolera propagação parcial. Aplicar idempotentemente com inbox UNIQUE(event_id) na mesma transação. Não resolver estoque concorrente por relógio/última escrita; detectar conflitos e encaminhar ao responsável; definir autoridade e políticas por produto. ACK não implica que todas estações receberam. Retenção e compactação somente com política de recuperação.
